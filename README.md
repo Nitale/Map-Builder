@@ -6,11 +6,11 @@
 
 L'image utilisée par le script doit être une capture récente du bouton Replay dans le jeu (Pour avoir la fenêtre lancer une map et perdre).
 
-Exemple actuel :
+Exemple :
 
 ![Bouton Replay actuel](images/replay_button.png)
 
-***Fais une capture du bouton Replay dans le jeu, puis remplacer le fichier `images/replay_button.png` par cette nouvelle capture.***
+***Fais une capture du bouton Replay dans le jeu pour ta résolution (comme l'exemple ci-dessus), puis remplacer le fichier `images/replay_button.png` par cette nouvelle capture.***
 
 ###  Compte principal
 
@@ -26,16 +26,16 @@ Je propose dans la section suivante une séquence fixe. Pour modifier cette séq
 
 ### Réglages du Map Builder
 
-Le fichier `map-builder.ini` contient les réglages principaux :
+Le fichier `map-builder.ini` contient les réglages principaux, ***modifie le pour tes paramètres*** :
 
-| Réglage | Défaut |
-| --- | --- |
-| `TimeBetweenKeys` | `1000` ms |
-| `LoadingMapWaitTimer` | `45000` ms |
-| `UpgradeKey` | `t` |
-| `GiveManaKey` | `m` |
-| `RespawnKey` | `l` |
-| `LavamancersOnAlts` | `false` |
+| Réglage | Défaut | Description
+| --- | --- | --- |
+| `TimeBetweenKeys` | `1000` ms | Temps d'attente entre les actions pour le build |
+| `LoadingMapWaitTimer` | `45000` ms | Temps d'attente avant de build après avoir appuyé sur replay |
+| `UpgradeKey` | `t` | Touche d'upgrade pour le main |
+| `GiveManaKey` | `m` | Touche de don mana pour les alts |
+| `RespawnKey` | `l` | Touche de respawn pour les alts |
+| `LavamancersOnAlts` | `false` | Si tu joues lavamancer sur les alts, pour les enfouirs près des tours, voir [Alts Accounts](#alts-accounts) |
 
 ## 2 - Héros à jouer et positions à mettre
 
@@ -49,7 +49,7 @@ Voici mes placements de héros et le build que je joue (vous pouvez adapter les 
 
 #### touche `F1` : Lavamancer
 
-Lavamancer avec ***100% tenacity (important)*** et les shards ***radiant power***, ***radiant rate*** et ***radiant critical power***
+Lavamancer avec ***100% tenacity (important)*** et les shards ***radiant power***, ***radiant rate*** et ***radiant critical power***.
 
 #### touche `F2` : Monk
 
@@ -75,7 +75,7 @@ Lavamancer avec ***100% tenacity (important)*** et les shards ***radiant power**
 
 ##### Nether Archer anti roller
 
-| Servos | Shards |
+| Mods | Shards |
 | --- | --- |
 | Anti-goblin | All for one |
 | Anti-miniboss | Ghastly Curse |
@@ -83,7 +83,7 @@ Lavamancer avec ***100% tenacity (important)*** et les shards ***radiant power**
 
 ##### EAC
 
-| Servos | Shards |
+| Mods | Shards |
 | --- | --- |
 | Def range | Overcharge |
 | Def rate | Mass Destruction |
@@ -91,10 +91,7 @@ Lavamancer avec ***100% tenacity (important)*** et les shards ***radiant power**
 
 ### Alts Accounts
 
-Touches pour donner tout le mana : `m`
-Touche pour respawn : `l`
-
-Pour les alts, je joue des lavamancers avec ***100% tenacity (important)*** et les shards ***radiant power***, ***radiant rate*** et ***radiant critical power***. La séquence va les enfouirs dans les défenses
+Je joue des lavamancers avec ***100% tenacity (important)*** et les shards ***radiant power***, ***radiant rate*** et ***radiant critical power***. ***Tranquil Haste*** et ***Speed Boost*** pour le déplacement près des tours. Si l'option `LavamancersOnAlts=true` dans `map-builder.ini`, les lavamancers alts vont se déplacer près des tours et s'enfouir, sinon ils ne vont rien faire (`LavamancersOnAlts=false`).
 
 ### Autres tips
 
