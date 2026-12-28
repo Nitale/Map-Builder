@@ -50,5 +50,5 @@ Numpad4::ActivateDD2WindowByIndex(4)
 
 LoadMapBuilderSettings()
 LoadCache()
-ShowTimedTooltip("Go Tavern script started")
+ShowTimedTooltip("Map Builder Script Started !")
 InitializeDD2Windows()
