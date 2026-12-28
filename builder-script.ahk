@@ -91,6 +91,7 @@ InitializeDD2Windows() {
     mainDD2Window := 0
     altsDD2Windows := []
     windowsByPid := []
+    baseTitle := "Dungeon Defenders 2"
 
     try {
         windows := WinGetList("ahk_exe DunDefGame.exe")
@@ -106,7 +107,9 @@ InitializeDD2Windows() {
                 }
                 windowsByPid.Push({
                     Hwnd: hwnd,
-                    Pid: WinGetPID("ahk_id " hwnd)
+                    Pid: WinGetPID("ahk_id " hwnd),
+                    Title: title,
+                    SteamNumber: 0
                 })
             }
             catch {
@@ -133,23 +136,66 @@ InitializeDD2Windows() {
     }
 
     for window in windowsByPid {
-        title := WinGetTitle("ahk_id " window.Hwnd)
-        if (Trim(title) = "Dungeon Defenders 2") {
-            if (!mainDD2Window) {
-                mainDD2Window := window.Hwnd
+        if (RegExMatch(window.Title, "i)Steam_(\d+)", &steamMatch)) {
+            window.SteamNumber := Integer(steamMatch[1])
+        }
+
+        trimmedTitle := Trim(window.Title)
+        if (!InStr(trimmedTitle, "Steam_", false) && SubStr(trimmedTitle, 1, StrLen(baseTitle)) = baseTitle) {
+            suffix := Trim(SubStr(trimmedTitle, StrLen(baseTitle) + 1))
+            if (suffix = "" || RegExMatch(suffix, "i)^\[DX.*\]$")) {
+                if (!mainDD2Window) {
+                    mainDD2Window := window.Hwnd
+                }
             }
-        } else {
-            altsDD2Windows.Push(window.Hwnd)
         }
     }
 
     if (!mainDD2Window && windowsByPid.Length) {
         mainDD2Window := windowsByPid[1].Hwnd
-        if (altsDD2Windows.Length) {
-            for index, hwnd in altsDD2Windows {
-                if (hwnd = mainDD2Window) {
-                    altsDD2Windows.RemoveAt(index)
-                    break
+    }
+
+    hasSteamNumbers := false
+    for window in windowsByPid {
+        if (window.Hwnd = mainDD2Window) {
+            continue
+        }
+        if (window.SteamNumber > 0) {
+            hasSteamNumbers := true
+            break
+        }
+    }
+
+    for window in windowsByPid {
+        if (window.Hwnd != mainDD2Window) {
+            altsDD2Windows.Push(window.Hwnd)
+        }
+    }
+
+    if (hasSteamNumbers) {
+        n := altsDD2Windows.Length
+        if (n > 1) {
+            Loop n - 1 {
+                i := A_Index
+                Loop n - i {
+                    j := A_Index
+                    leftWindow := 0
+                    rightWindow := 0
+                    for window in windowsByPid {
+                        if (window.Hwnd = altsDD2Windows[j]) {
+                            leftWindow := window
+                        }
+                        if (window.Hwnd = altsDD2Windows[j + 1]) {
+                            rightWindow := window
+                        }
+                    }
+                    leftKey := leftWindow.SteamNumber > 0 ? leftWindow.SteamNumber : 2147483647
+                    rightKey := rightWindow.SteamNumber > 0 ? rightWindow.SteamNumber : 2147483647
+                    if (leftKey > rightKey || (leftKey = rightKey && leftWindow.Pid > rightWindow.Pid)) {
+                        temp := altsDD2Windows[j]
+                        altsDD2Windows[j] := altsDD2Windows[j + 1]
+                        altsDD2Windows[j + 1] := temp
+                    }
                 }
             }
         }
