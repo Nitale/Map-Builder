@@ -1,9 +1,17 @@
 #Requires AutoHotkey v2.0
 
+; Signature: PlaceMultiEACOnCarnival(skipInitialSleep := false) -> void
+; Parameters:
+;   skipInitialSleep - true to skip the post-load wait (used for immediate replay retries)
+; Globals: mapBuilderRunning, isActiveMapBuilder, mainDD2Window, altsDD2Windows,
+;          timeBetweenKeys, upgradeKey, giveManaKey, respawnKey,
+;          lavamancersOnAlts, loadingMapWaitTimer
+; Returns: nothing
+; Builds the configured Carnival defense layout on the active main window and optional alt lavamancers mooving next to towers.
+; The sequence includes map loading, account setup, tower placement/upgrades
 PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     global mapBuilderRunning, isActiveMapBuilder, mainDD2Window, altsDD2Windows
     global timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer
-    InitializeDD2Windows()
     mapBuilderRunning := true
     if (isActiveMapBuilder) {
         SetTimer(CheckReplayButton, 0)
@@ -46,7 +54,7 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     Sleep timeBetweenKeys
     ; Move main account merc to build towers
     Send "{s down}"
-    Sleep 2000
+    Sleep 800
     Send "{s up}"
 
     Sleep timeBetweenKeys
@@ -148,7 +156,7 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
             WinActivate "ahk_id " hwnd
             Sleep timeBetweenKeys
             Send "{s down}"
-            Sleep 2000
+            Sleep 800
             Send "{s up}"
 
             Sleep timeBetweenKeys
