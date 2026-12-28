@@ -230,7 +230,6 @@ PressGAllDD2Windows(allowDuringMapBuilder := false) {
     if (altsDD2Windows.Length) {
         for hwnd in altsDD2Windows {
             ControlSend "g", , "ahk_id " hwnd
-            ControlSend "n", , "ahk_id " hwnd
         }
     }
 }
