@@ -64,7 +64,7 @@ Lavamancer avec ***100% tenacity (important)*** et les shards ***radiant power**
 | Shards |
 | --- |
 | All for one |
-| Boosted Power |
+| Mass Destruction |
 | Destruction |
 
 #### touche `F3` : Hunter
@@ -93,7 +93,7 @@ Avec la shard ***Speed Boost et les poins ascension en vitesse***.
 
 | Mods | Shards |
 | --- | --- |
-| Def range | Overcharge |
+| Jack Of All stats | Overcharge |
 | Def rate | Mass Destruction |
 | Piercer | Destruction |
 

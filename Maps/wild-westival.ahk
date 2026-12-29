@@ -69,15 +69,28 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
 
     Sleep timeBetweenKeys
     Send "{q down}"
-    Sleep 1200
+    Sleep 1250
     Send "{q up}"
 
     ; Place 1 nether anti roller and 4 EACS in a row
     Sleep timeBetweenKeys
+    MooveCursorActiveWindow("right", 80)
+    Sleep timeBetweenKeys
     ControlSend "{7}", , "ahk_id " mainDD2Window
     Sleep timeBetweenKeys
     Click "Left"
-    Loop 5 {
+    Sleep timeBetweenKeys
+    Click "Left"
+    Sleep timeBetweenKeys
+    MooveCursorActiveWindow("left", 80)
+    Loop 4 {
+        Sleep timeBetweenKeys
+        ControlSend "{8}", , "ahk_id " mainDD2Window
+        Sleep timeBetweenKeys
+        Send "{d down}"
+        Sleep 200
+        Send "{d up}"
+
         Sleep timeBetweenKeys
         Click "Left"
         Sleep timeBetweenKeys
@@ -86,23 +99,22 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
             Sleep 400
             Click "Left"
         }
-        Sleep timeBetweenKeys
-        ControlSend "{8}", , "ahk_id " mainDD2Window
-        Sleep timeBetweenKeys
-        Send "{d down}"
-        Sleep 200
-        Send "{d up}"
     }
 
     ; Hunter Wolf Pylon
     Sleep timeBetweenKeys
     Send "{s down}"
-    Sleep 325
+    Sleep 400
     Send "{s up}"
 
     Sleep timeBetweenKeys
+    Send "{d down}"
+    Sleep 125
+    Send "{d up}"
+
+    Sleep timeBetweenKeys
     Send "{q down}"
-    Sleep 450
+    Sleep 325
     Send "{q up}"
 
     Sleep timeBetweenKeys
@@ -145,9 +157,9 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     Sleep 300
     ControlSend "{4}", , "ahk_id " mainDD2Window
 
-    Sleep timeBetweenKeys
+    Sleep timeBetweenKeys*2
     Send "{q down}"
-    Sleep 300
+    Sleep 200
     Send "{q up}"
 
     ; Move alt account lavamancers near to towers and use 4 to be safe and apply buff shards to towers
@@ -169,8 +181,13 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
             Sleep 3000
             Send "{z up}"
 
-            Sleep timeBetweenKeys
+            Sleep timeBetweenKeys*2
             ControlSend "{4}", , "ahk_id " hwnd
+
+            Sleep timeBetweenKeys
+            Send "{z down}"
+            Sleep 200
+            Send "{z up}"
         }
     }
     

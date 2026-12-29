@@ -1,7 +1,8 @@
 ; Map-builder mode and timer orchestration.
 
 mapBuilderFunctions := Map(
-    "Wild Westival", PlaceMultiEACOnCarnival
+    "Wild Westival", PlaceMultiEACOnCarnival,
+    "Unholy Catacomb", BuildUnholyCatacomb
 )
 
 ; Signature: ResumeMapBuilderTimers() -> void
@@ -91,4 +92,88 @@ PressGAllDD2Windows(allowDuringMapBuilder := false) {
             ControlSend "g", , "ahk_id " hwnd
         }
     }
+}
+
+; Signature: ScaleHorizontalPixels(pixels, referenceWidth := 1920) -> Integer
+; Scales a pixel distance from a 1920-pixel reference width to the current screen width.
+ScaleHorizontalPixels(pixels, referenceWidth := 1920) {
+    pixels := Integer(pixels)
+    referenceWidth := Integer(referenceWidth)
+    if (pixels <= 0 || referenceWidth <= 0 || A_ScreenWidth <= 0)
+        return 0
+
+    return Round(pixels * A_ScreenWidth / referenceWidth)
+}
+
+; Signature: ScaleVerticalPixels(pixels, referenceHeight := 1080) -> Integer
+; Scales a pixel distance from a 1080-pixel reference height to the current screen height.
+ScaleVerticalPixels(pixels, referenceHeight := 1080) {
+    pixels := Integer(pixels)
+    referenceHeight := Integer(referenceHeight)
+    if (pixels <= 0 || referenceHeight <= 0 || A_ScreenHeight <= 0)
+        return 0
+
+    return Round(pixels * A_ScreenHeight / referenceHeight)
+}
+
+; Signature: MooveCursorActiveWindow(direction, pixels, referenceWidth := 1920, referenceHeight := 1080) -> void
+; Moves the cursor in one direction, scaling pixels to the current screen resolution.
+MooveCursorActiveWindow(direction, pixels, referenceWidth := 1920, referenceHeight := 1080) {
+    hwnd := WinExist("A")
+    if (!hwnd)
+        return
+
+    direction := StrLower(Trim(direction))
+    if (direction != "left" && direction != "right" && direction != "up" && direction != "down")
+        return
+    if (direction = "left" || direction = "right")
+        pixels := ScaleHorizontalPixels(pixels, referenceWidth)
+    else
+        pixels := ScaleVerticalPixels(pixels, referenceHeight)
+    if (pixels <= 0)
+        return
+
+    WinGetClientPos &clientX, &clientY, &clientW, &clientH, "ahk_id " hwnd
+    MouseGetPos &cursorX, &cursorY
+    dx := 0
+    dy := 0
+
+    if (direction = "right") {
+        dx := pixels
+        if (cursorX + dx > clientX + clientW - 1)
+            dx := clientX + clientW - 1 - cursorX
+    } else if (direction = "left") {
+        dx := -pixels
+        if (cursorX + dx < clientX)
+            dx := clientX - cursorX
+    } else if (direction = "down") {
+        dy := pixels
+        if (cursorY + dy > clientY + clientH - 1)
+            dy := clientY + clientH - 1 - cursorY
+    } else {
+        dy := -pixels
+        if (cursorY + dy < clientY)
+            dy := clientY - cursorY
+    }
+
+    if (dx || dy)
+        SendInputRelativeMouseMove(dx, dy)
+}
+
+; Signature: SendInputRelativeMouseMove(dx, dy) -> void
+; Sends one low-level relative mouse movement through SendInput.
+SendInputRelativeMouseMove(dx, dy) {
+    inputSize := A_PtrSize = 8 ? 40 : 28
+    unionOffset := A_PtrSize
+    input := Buffer(inputSize, 0)
+
+    NumPut("UInt", 0, input, 0)
+    NumPut("Int", dx, input, unionOffset)
+    NumPut("Int", dy, input, unionOffset + 4)
+    NumPut("UInt", 0, input, unionOffset + 8)
+    NumPut("UInt", 0x0001, input, unionOffset + 12)
+    NumPut("UInt", 0, input, unionOffset + 16)
+    NumPut("UPtr", 0, input, unionOffset + (A_PtrSize = 8 ? 24 : 20))
+
+    DllCall("user32\SendInput", "UInt", 1, "Ptr", input, "Int", inputSize)
 }

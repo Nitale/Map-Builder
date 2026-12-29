@@ -35,7 +35,8 @@ CoordMode "Mouse", "Screen"
 #Include src\tooltip.ahk
 #Include src\settings.ahk
 #Include src\dd2-windows.ahk
-#Include Maps\Wild Westival\wild-westival.ahk
+#Include Maps\wild-westival.ahk
+#Include Maps\unholy-catacomb.ahk
 #Include src\map-builder-control.ahk
 #Include src\replay-detection.ahk
 #Include src\go-tavern.ahk
