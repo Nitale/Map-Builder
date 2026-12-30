@@ -16,7 +16,7 @@ BuildUnholyCatacomb(skipInitialSleep := false) {
     global timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer
     mapBuilderRunning := true
     if (isActiveMapBuilder) {
-        SetTimer(CheckReplayButton, 0)
+        SetUIDetectionTimer("Replay", A_ScriptDir "\images\replay_button.png", 0)
         SetTimer(PressGAllDD2Windows, 0)
     }
 

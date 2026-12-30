@@ -14,7 +14,7 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     global timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer
     mapBuilderRunning := true
     if (isActiveMapBuilder) {
-        SetTimer(CheckReplayButton, 0)
+        SetUIDetectionTimer("Replay", A_ScriptDir "\images\replay_button.png", 0)
         SetTimer(PressGAllDD2Windows, 0)
     }
 
@@ -74,15 +74,17 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
 
     ; Place 1 nether anti roller and 4 EACS in a row
     Sleep timeBetweenKeys
-    MooveCursorActiveWindow("right", 80)
-    Sleep timeBetweenKeys
     ControlSend "{7}", , "ahk_id " mainDD2Window
     Sleep timeBetweenKeys
-    Click "Left"
+    MooveCursorActiveWindow(-30, 0)
     Sleep timeBetweenKeys
     Click "Left"
     Sleep timeBetweenKeys
-    MooveCursorActiveWindow("left", 80)
+    MooveCursorActiveWindow(60, 45, 2000)
+    Sleep timeBetweenKeys
+    Click "Left"
+    Sleep timeBetweenKeys
+    MooveCursorActiveWindow(-60, -45)
     Loop 4 {
         Sleep timeBetweenKeys
         ControlSend "{8}", , "ahk_id " mainDD2Window
@@ -104,7 +106,7 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     ; Hunter Wolf Pylon
     Sleep timeBetweenKeys
     Send "{s down}"
-    Sleep 400
+    Sleep 350
     Send "{s up}"
 
     Sleep timeBetweenKeys
@@ -159,7 +161,7 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
 
     Sleep timeBetweenKeys*2
     Send "{q down}"
-    Sleep 200
+    Sleep 100
     Send "{q up}"
 
     ; Move alt account lavamancers near to towers and use 4 to be safe and apply buff shards to towers

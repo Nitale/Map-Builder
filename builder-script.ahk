@@ -20,15 +20,6 @@ lavamancersOnAlts := false
 loadingMapWaitTimer := 45000
 mapToBuild := "Wild Westival"
 
-cacheFile := A_ScriptDir "\go_tavern_cache.ini"
-cachedRelX := 0
-cachedRelY := 0
-cachedWinW := 0
-cachedWinH := 0
-cacheValid := false
-
-replayDiscoveryFile := A_ScriptDir "\replay_discoveries.ini"
-
 CoordMode "Pixel", "Screen"
 CoordMode "Mouse", "Screen"
 
@@ -38,10 +29,24 @@ CoordMode "Mouse", "Screen"
 #Include Maps\wild-westival.ahk
 #Include Maps\unholy-catacomb.ahk
 #Include src\map-builder-control.ahk
-#Include src\replay-detection.ahk
-#Include src\go-tavern.ahk
+#Include src\ui-detection.ahk
 
-F8::ToggleGoTavern()
+F8:: {
+    global isActiveGoTavern, mainDD2Window
+    if (isActiveGoTavern) {
+        isActiveGoTavern := false
+        SetUIDetectionTimer("To Tavern", A_ScriptDir "\images\to_tavern.png", 0)
+        SetTimer(TavernInputTimer, 0)
+        ShowTimedTooltip("Go Tavern OFF")
+    } else {
+        isActiveGoTavern := true
+        ShowTimedTooltip("Go Tavern ON")
+        DetectUI("To Tavern", A_ScriptDir "\images\to_tavern.png", true)
+        SetUIDetectionTimer("To Tavern", A_ScriptDir "\images\to_tavern.png", 15000, true)
+        ControlSend "g", , "ahk_id " mainDD2Window
+        SetTimer(TavernInputTimer, 5000)
+    }
+}
 F10::ToggleMapBuilder(true)
 F12::Reload()
 Numpad1::ActivateDD2WindowByIndex(1)
@@ -50,6 +55,5 @@ Numpad3::ActivateDD2WindowByIndex(3)
 Numpad4::ActivateDD2WindowByIndex(4)
 
 LoadMapBuilderSettings()
-LoadCache()
 ShowTimedTooltip("Map Builder Script Started !")
 InitializeDD2Windows()
