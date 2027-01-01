@@ -19,6 +19,8 @@ respawnKey := "l"
 lavamancersOnAlts := false
 loadingMapWaitTimer := 45000
 mapToBuild := "Wild Westival"
+checkIfTownBeforeBuild := false
+shutdownEnabled := false
 
 CoordMode "Pixel", "Screen"
 CoordMode "Mouse", "Screen"
@@ -31,7 +33,11 @@ CoordMode "Mouse", "Screen"
 #Include src\map-builder-control.ahk
 #Include src\ui-detection.ahk
 
-F8:: {
+
+F6::DetectUI("Replay", A_ScriptDir "\images\replay_button.png", true)
+F7::DetectUI("Town", A_ScriptDir "\images\town_map.png", 0)
+F8::DetectUI("To Tavern", A_ScriptDir "\images\to_tavern.png", true)
+F9:: {
     global isActiveGoTavern, mainDD2Window
     if (isActiveGoTavern) {
         isActiveGoTavern := false

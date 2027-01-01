@@ -5,6 +5,8 @@ mapBuilderFunctions := Map(
     "Unholy Catacomb", BuildUnholyCatacomb
 )
 
+replayInactivityTimeoutMs := 30 * 60 * 1000
+
 ; Signature: ResumeMapBuilderTimers() -> void
 ; Parameters: none
 ; Globals: isActiveMapBuilder
@@ -17,6 +19,40 @@ ResumeMapBuilderTimers() {
     }
     SetUIDetectionTimer("Replay", A_ScriptDir "\images\replay_button.png", 25000, true, ReplayDetected)
     SetTimer(PressGAllDD2Windows, 5000)
+}
+
+; Signature: ResetReplayInactivityTimer() -> void
+; Restarts the replay inactivity timer while map builder is active.
+ResetReplayInactivityTimer() {
+    global isActiveMapBuilder, replayInactivityTimeoutMs, mapBuilderRunning
+    if (!isActiveMapBuilder || mapBuilderRunning)
+        return
+    SetTimer(StopIfReplayInactive, 0)
+    SetTimer(StopIfReplayInactive, replayInactivityTimeoutMs)
+}
+
+; Signature: StopWithReason(reason) -> void
+; Appends the timestamp and reason to Cache/event.log, then shuts down the PC if the
+; Shutdown setting is true, otherwise reloads the script.
+StopWithReason(reason) {
+    global shutdownEnabled
+    cacheDir := A_ScriptDir "\Cache"
+    if (!DirExist(cacheDir))
+        DirCreate(cacheDir)
+    timestamp := FormatTime(A_Now, "yyyy/MM/dd HH")
+    FileAppend(timestamp " | " reason Chr(10), cacheDir "\event.log")
+    if (shutdownEnabled)
+        Shutdown 13
+    else
+        Reload
+}
+
+; Signature: StopIfReplayInactive(*) -> void
+; Stops the session if no build ran for 30 minutes while map builder is active.
+StopIfReplayInactive(*) {
+    global isActiveMapBuilder, mapBuilderRunning
+    if (isActiveMapBuilder && !mapBuilderRunning)
+        StopWithReason("No build for 30 mins")
 }
 
 ; Signature: ToggleMapBuilder(skipInitialSleep := false) -> void
@@ -33,14 +69,17 @@ ToggleMapBuilder(skipInitialSleep := false) {
         activeMapBuilderAction := ""
         SetUIDetectionTimer("Replay", A_ScriptDir "\images\replay_button.png", 0)
         SetTimer(PressGAllDD2Windows, 0)
+        SetTimer(StopIfReplayInactive, 0)
         ShowTimedTooltip(mapToBuild " OFF")
     } else {
         isActiveMapBuilder := true
         activeMapBuilderAction := mapToBuild
+        ResetReplayInactivityTimer()
         ShowTimedTooltip("Building " mapToBuild)
         if (!RunMapBuilderAction(mapToBuild, skipInitialSleep)) {
             isActiveMapBuilder := false
             activeMapBuilderAction := ""
+            SetTimer(StopIfReplayInactive, 0)
             return
         }
         SetUIDetectionTimer("Replay", A_ScriptDir "\images\replay_button.png", 25000, true, ReplayDetected)
@@ -55,17 +94,23 @@ ToggleMapBuilder(skipInitialSleep := false) {
 ; Returns: true when the map function ran; false when the map name is unknown
 ; Dispatches a map name to its function.
 RunMapBuilderAction(mapName, skipInitialSleep) {
-    global mapBuilderFunctions
+    global mapBuilderFunctions, checkIfTownBeforeBuild, isActiveMapBuilder, mapBuilderRunning
+    if (mapBuilderRunning)
+        return false
     if (!mapBuilderFunctions.Has(mapName)) {
         ShowTimedTooltip("Unknown map: " mapName)
         return false
     }
     mapBuilderFunction := mapBuilderFunctions[mapName]
+    SetTimer(StopIfReplayInactive, 0)
     try {
         mapBuilderFunction.Call(skipInitialSleep)
     } catch as err {
         ShowTimedTooltip("Could not run " mapName ": " err.Message)
         return false
+    } finally {
+        if (isActiveMapBuilder)
+            ResetReplayInactivityTimer()
     }
     return true
 }

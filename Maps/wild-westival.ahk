@@ -38,6 +38,12 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
         Sleep loadingMapWaitTimer
     }
 
+    if (checkIfTownBeforeBuild
+        && DetectUI("Town", A_ScriptDir "\images\town_map.png", 0)) {
+        StopWithReason("Town detected")
+        return false
+    }
+
     PressGAllDD2Windows(true)
     Sleep timeBetweenKeys
 
@@ -51,7 +57,7 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     }
 
     WinActivate "ahk_id " mainDD2Window
-    Sleep timeBetweenKeys
+    Sleep timeBetweenKeys*3
     ; Move main account merc to build towers
     Send "{s down}"
     Sleep 800
@@ -139,7 +145,7 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     ControlSend "{F2}", , "ahk_id " mainDD2Window
 
     Send "{s down}"
-    Sleep 150
+    Sleep 200
     Send "{s up}"
 
     Sleep timeBetweenKeys

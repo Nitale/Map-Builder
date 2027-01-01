@@ -6,11 +6,10 @@ uiDetectionTimers := Map()
 ; Registers or stops one bound timer for the generic UI detection wrapper.
 SetUIDetectionTimer(name, imagePath, interval, shouldClick := false, detectedCallback := false) {
     global uiDetectionTimers
-    if (interval = 0) {
-        if (uiDetectionTimers.Has(name))
-            SetTimer(uiDetectionTimers[name], 0)
+    if (uiDetectionTimers.Has(name))
+        SetTimer(uiDetectionTimers[name], 0)
+    if (interval = 0)
         return
-    }
 
     callback := UIDetectionTimer.Bind(name, imagePath, shouldClick, detectedCallback)
     uiDetectionTimers[name] := callback
@@ -53,17 +52,17 @@ DetectUI(name, imagePath, shouldClick := false) {
             if (secondResult && UIPositionsMatch(foundX, foundY, secondResult[1], secondResult[2])) {
                 foundX := secondResult[1], foundY := secondResult[2]
                 if (name = "Replay")
-                    ShowTimedTooltip("First detection button replay")
+                    ShowTimedTooltip("First detection attempt")
                 else
-                    ShowTimedTooltip(name ": First detection button")
+                    ShowTimedTooltip(name ": First detection attempt")
             } else {
                 thirdResult := SearchUIAtCache(clientX, clientY, imagePath, cached)
                 if (thirdResult) {
                     foundX := thirdResult[1], foundY := thirdResult[2]
                     if (name = "Replay")
-                        ShowTimedTooltip("Double checked to press replay")
+                        ShowTimedTooltip("Not detected at first attempt")
                     else
-                        ShowTimedTooltip(name ": Double checked to press")
+                        ShowTimedTooltip(name ": Not detected at first attempt")
                     replayLeft := foundX - clientX, replayTop := foundY - clientY
                     WriteUICache(cacheFile, section, clientW, replayLeft, replayTop, replayWidth, replayHeight, name)
                 } else {
@@ -89,8 +88,10 @@ DetectUI(name, imagePath, shouldClick := false) {
             }
     }
 
-    if (!found)
+    if (!found) {
+        ShowTimedTooltip(name " not found")
         return false
+    }
 
     replayLeft := foundX - clientX, replayTop := foundY - clientY
     if (!cached)
@@ -98,10 +99,9 @@ DetectUI(name, imagePath, shouldClick := false) {
     centerX := Round(foundX + replayWidth / 2), centerY := Round(foundY + replayHeight / 2)
 
     if (!cached)
-        ShowTimedTooltip(name " detected at " foundX "," foundY)
+        ShowTimedTooltip(name " detected at " foundX "," foundY "and registered")
 
     if (shouldClick) {
-        Sleep 3000
         MouseMove centerX, centerY
         Sleep 50
         Click "Left"
@@ -116,6 +116,7 @@ ReplayDetected(*) {
     if (!isActiveMapBuilder || replayActionRunning || mapBuilderRunning)
         return
 
+    ResetReplayInactivityTimer()
     replayActionRunning := true
     ShowTimedTooltip("Running " activeMapBuilderAction)
     RunMapBuilderAction(activeMapBuilderAction, false)
