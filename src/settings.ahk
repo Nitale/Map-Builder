@@ -8,7 +8,7 @@
 ; Load the INI settings if they exist, otherwise create defaults and convert values
 ; writes the remaining values into script globals used by map-builder.ahk.
 LoadMapBuilderSettings() {
-    global mapBuilderSettingsFile, timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer, mapToBuild, checkIfTownBeforeBuild, shutdownEnabled
+    global mapBuilderSettingsFile, timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer, mapToBuild, checkIfTownBeforeBuild, shutdownEnabled, steamInviteLink, sandboxiePath
 
     if (!FileExist(mapBuilderSettingsFile)) {
         IniWrite("1000", mapBuilderSettingsFile, "MapBuilder", "TimeBetweenKeys")
@@ -20,6 +20,8 @@ LoadMapBuilderSettings() {
         IniWrite("Wild Westival", mapBuilderSettingsFile, "MapBuilder", "MapToBuild")
         IniWrite("false", mapBuilderSettingsFile, "MapBuilder", "CheckIfTownBeforeBuild")
         IniWrite("false", mapBuilderSettingsFile, "MapBuilder", "Shutdown")
+        IniWrite("", mapBuilderSettingsFile, "MatchManagement", "SteamInvitelink")
+        IniWrite("", mapBuilderSettingsFile, "MatchManagement", "SandboxiePath")
     }
 
     timeBetweenKeys := Integer(IniRead(mapBuilderSettingsFile, "MapBuilder", "TimeBetweenKeys", "1000"))
@@ -37,4 +39,8 @@ LoadMapBuilderSettings() {
     checkIfTownBeforeBuild := (checkIfTownBeforeBuildValue = "true" || checkIfTownBeforeBuildValue = "1")
     shutdownValue := StrLower(IniRead(mapBuilderSettingsFile, "MapBuilder", "Shutdown", "false"))
     shutdownEnabled := (shutdownValue = "true" || shutdownValue = "1")
+    steamInviteLink := Trim(IniRead(mapBuilderSettingsFile, "MatchManagement", "SteamInvitelink", ""))
+    sandboxiePath := Trim(IniRead(mapBuilderSettingsFile, "MatchManagement", "SandboxiePath", ""))
+    if (sandboxiePath = "")
+        sandboxiePath := A_ProgramFiles "\Sandboxie-Plus\Start.exe"
 }

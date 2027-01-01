@@ -21,6 +21,8 @@ loadingMapWaitTimer := 45000
 mapToBuild := "Wild Westival"
 checkIfTownBeforeBuild := false
 shutdownEnabled := false
+steamInviteLink := ""
+sandboxiePath := ""
 
 CoordMode "Pixel", "Screen"
 CoordMode "Mouse", "Screen"
@@ -32,6 +34,7 @@ CoordMode "Mouse", "Screen"
 #Include Maps\unholy-catacomb.ahk
 #Include src\map-builder-control.ahk
 #Include src\ui-detection.ahk
+#Include src\match-create.ahk
 
 
 F6::DetectUI("Replay", A_ScriptDir "\images\replay_button.png", true)
@@ -55,6 +58,11 @@ F9:: {
 }
 F10::ToggleMapBuilder(true)
 F12::Reload()
+^j::AltsJoinMainAccount()
+^k:: {
+    InitializeDD2Windows()
+    InviteAlts(altsDD2Windows)
+}
 Numpad1::ActivateDD2WindowByIndex(1)
 Numpad2::ActivateDD2WindowByIndex(2)
 Numpad3::ActivateDD2WindowByIndex(3)
