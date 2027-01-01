@@ -3,6 +3,7 @@
 ## 1 - Pré-requis
 
 - [Auto hot key V2](https://www.autohotkey.com/v2/)
+- Je recommande de jouer en Fullscreen Window mode (window mode pour le main ne fonctionnera pas)
 
 ###  Bouton Replay
 
@@ -22,7 +23,7 @@ Exemple :
 
 ***D'abord voir la section 2 à moins que tu ne fasses ton propre build !***
 
-- Lancer le fichier `builder-script.ahk`.
+- Lancer le fichier `map-builder.ahk`.
 - Vérifier que quand tu appuies sur la touche numpad1, tu actives bien le compte main, sinon ça ne fonctionnera pas.
 - Normalement commencer avec un autre personnage que le Mercenary (normalement ça fonctionne aussi si on commence mercenary). 
 - Au début de la map Wild Westival, appuyer sur `F10` pour lancer le script.
@@ -41,6 +42,8 @@ Le fichier `map-builder.ini` contient les réglages principaux, ***modifie le po
 | `GiveManaKey` | `m` | Touche de don mana pour les alts |
 | `RespawnKey` | `l` | Touche de respawn pour les alts |
 | `LavamancersOnAlts` | `false` | Si tu joues lavamancer sur les alts, pour les enfouirs près des tours, voir [Alts Accounts](#alts-accounts) |
+| `CheckIfTownBeforeBuild` | `false` | Si `true`, vérifie que tu n'es pas en ville avant de build, voir [Détection du town](#détection-du-town) |
+| `Shutdown` | `false` | Si `true`, éteint le PC quand aucun build n'a été fait depuis 30 minutes ou quand la ville est détectée. Si `false`, recharge le script à la place. La raison et l'h est notée dans `Cache/event.log` |
 | `MapToBuild` | `Wild Westival` | Nom de la map à sélectionner. Il doit correspondre à une entrée de `mapBuilderFunctions` (début du fichier `src/map-builder-control.ahk`)  |
 
 ## 2 - Héros à jouer et positions à mettre
@@ -64,7 +67,7 @@ Lavamancer avec ***100% tenacity (important)*** et les shards ***radiant power**
 | Shards |
 | --- |
 | All for one |
-| Boosted Power |
+| Mass Destruction |
 | Destruction |
 
 #### touche `F3` : Hunter
@@ -93,13 +96,45 @@ Avec la shard ***Speed Boost et les poins ascension en vitesse***.
 
 | Mods | Shards |
 | --- | --- |
-| Def range | Overcharge |
+| Jack Of All stats | Overcharge |
 | Def rate | Mass Destruction |
 | Piercer | Destruction |
 
 ### Alts Accounts
 
 Je joue des lavamancers avec ***100% tenacity (important)*** et les shards ***radiant power***, ***radiant rate*** et ***radiant critical power***. ***Tranquil Haste*** et ***Speed Boost*** pour le déplacement près des tours. Si l'option `LavamancersOnAlts=true` dans `map-builder.ini`, les lavamancers alts vont se déplacer près des tours et s'enfouir, sinon ils ne vont rien faire (`LavamancersOnAlts=false`).
+
+### Touches du script
+
+| Touche | Action |
+| --- | --- |
+| `F6` | Teste la détection du bouton Replay et clique dessus |
+| `F7` | Teste la détection de la ville, sans cliquer. Voir [Détection du town](#détection-du-town) |
+| `F8` | Teste la détection du bouton To Tavern et clique dessus |
+| `F9` | Active / désactive le mode Go Tavern : appuie sur `g` toutes les 5 secondes sur le compte main et clique sur le bouton To Tavern dès qu'il est détecté (vérifié toutes les 15 secondes) |
+| `F10` | Active / désactive le Map Builder : lance tout de suite le build de la map choisie dans `MapToBuild`, puis clique sur Replay et recommence à chaque fin de partie |
+| `F12` | Recharge le script, à faire après avoir modifié `map-builder.ini` ou ouvert / fermé une fenêtre DD2 |
+| `Numpad1` à `Numpad4` | Active la fenêtre DD2 correspondante (`Numpad1` = compte main) |
+
+`F8` et `F9` utilisent l'image `images/to_tavern.png` : comme pour le bouton Replay, remplace-la par une capture faite à ta résolution.
+
+### Détection du town
+
+***Pour éviter que le script tente de build si tu es town***. Après un Replay, le script peut vérifier que tu n'es pas revenu en ville avant de lancer le build. Si la ville est détectée, il ne build pas : il éteint le PC ou recharge le script, selon le réglage `Shutdown`.
+
+Pour l'activer :
+
+1. Aller en ville avec le compte main et faire une capture d'une petite partie de la carte de la ville affichée à l'écran. Choisir une zone qui ne change jamais (murs, contours), en évitant les points jaunes qui peuvent bouger ou disparaître. Ne pas zoomer ni redimensionner l'image.
+2. Remplacer `images/town_map.png` par cette capture.
+3. Supprimer `Cache/Town.ini` s'il existe, pour oublier l'ancienne position.
+4. Rester en ville et appuyer sur `F7` pour tester :
+   - `Town detected at ... and registered` : la ville est reconnue et sa position est enregistrée dans `Cache/Town.ini`.
+   - `Town: First detection attempt` : la ville est reconnue à la position déjà enregistrée.
+   - `Town not found` : la ville n'est pas reconnue, refaire la capture puis recommencer à l'étape 2.
+5. Lancer une map et appuyer encore sur `F7` : le message doit être `Town not found`. Sinon, choisir une zone plus caractéristique de la ville.
+6. Mettre `CheckIfTownBeforeBuild=true` dans `map-builder.ini`, puis appuyer sur `F12`.
+
+Si tu changes d'écran ou de résolution, refais ces étapes.
 
 ### Autres tips
 

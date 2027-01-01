@@ -8,7 +8,7 @@
 ; Load the INI settings if they exist, otherwise create defaults and convert values
 ; writes the remaining values into script globals used by map-builder.ahk.
 LoadMapBuilderSettings() {
-    global mapBuilderSettingsFile, timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer, mapToBuild
+    global mapBuilderSettingsFile, timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer, mapToBuild, checkIfTownBeforeBuild, shutdownEnabled
 
     if (!FileExist(mapBuilderSettingsFile)) {
         IniWrite("1000", mapBuilderSettingsFile, "MapBuilder", "TimeBetweenKeys")
@@ -18,6 +18,8 @@ LoadMapBuilderSettings() {
         IniWrite("false", mapBuilderSettingsFile, "MapBuilder", "LavamancersOnAlts")
         IniWrite("45000", mapBuilderSettingsFile, "MapBuilder", "LoadingMapWaitTimer")
         IniWrite("Wild Westival", mapBuilderSettingsFile, "MapBuilder", "MapToBuild")
+        IniWrite("false", mapBuilderSettingsFile, "MapBuilder", "CheckIfTownBeforeBuild")
+        IniWrite("false", mapBuilderSettingsFile, "MapBuilder", "Shutdown")
     }
 
     timeBetweenKeys := Integer(IniRead(mapBuilderSettingsFile, "MapBuilder", "TimeBetweenKeys", "1000"))
@@ -31,4 +33,8 @@ LoadMapBuilderSettings() {
     if (mapToBuild = "")
         mapToBuild := "Wild Westival"
     IniWrite(mapToBuild, mapBuilderSettingsFile, "MapBuilder", "MapToBuild")
+    checkIfTownBeforeBuildValue := StrLower(IniRead(mapBuilderSettingsFile, "MapBuilder", "CheckIfTownBeforeBuild", "false"))
+    checkIfTownBeforeBuild := (checkIfTownBeforeBuildValue = "true" || checkIfTownBeforeBuildValue = "1")
+    shutdownValue := StrLower(IniRead(mapBuilderSettingsFile, "MapBuilder", "Shutdown", "false"))
+    shutdownEnabled := (shutdownValue = "true" || shutdownValue = "1")
 }
