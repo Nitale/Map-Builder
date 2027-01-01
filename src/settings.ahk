@@ -8,7 +8,7 @@
 ; Load the INI settings if they exist, otherwise create defaults and convert values
 ; writes the remaining values into script globals used by map-builder.ahk.
 LoadMapBuilderSettings() {
-    global mapBuilderSettingsFile, timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer, mapToBuild, checkIfTownBeforeBuild, shutdownEnabled, steamInviteLink, sandboxiePath
+    global mapBuilderSettingsFile, timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer, mapToBuild, checkIfTownBeforeBuild, errorMode, steamInviteLink, sandboxiePath, steamPath, directX
 
     if (!FileExist(mapBuilderSettingsFile)) {
         IniWrite("1000", mapBuilderSettingsFile, "MapBuilder", "TimeBetweenKeys")
@@ -19,9 +19,12 @@ LoadMapBuilderSettings() {
         IniWrite("45000", mapBuilderSettingsFile, "MapBuilder", "LoadingMapWaitTimer")
         IniWrite("Wild Westival", mapBuilderSettingsFile, "MapBuilder", "MapToBuild")
         IniWrite("false", mapBuilderSettingsFile, "MapBuilder", "CheckIfTownBeforeBuild")
-        IniWrite("false", mapBuilderSettingsFile, "MapBuilder", "Shutdown")
+        IniWrite("Reload", mapBuilderSettingsFile, "MapBuilder", "ErrorMode")
+        IniWrite("DX9", mapBuilderSettingsFile, "MatchManagement", "DirectX")
         IniWrite("", mapBuilderSettingsFile, "MatchManagement", "SteamInvitelink")
+        IniWrite("", mapBuilderSettingsFile, "MatchManagement", "SteamPath")
         IniWrite("", mapBuilderSettingsFile, "MatchManagement", "SandboxiePath")
+        IniWrite("", mapBuilderSettingsFile, "MatchManagement", "AltSandboxes")
     }
 
     timeBetweenKeys := Integer(IniRead(mapBuilderSettingsFile, "MapBuilder", "TimeBetweenKeys", "1000"))
@@ -37,8 +40,19 @@ LoadMapBuilderSettings() {
     IniWrite(mapToBuild, mapBuilderSettingsFile, "MapBuilder", "MapToBuild")
     checkIfTownBeforeBuildValue := StrLower(IniRead(mapBuilderSettingsFile, "MapBuilder", "CheckIfTownBeforeBuild", "false"))
     checkIfTownBeforeBuild := (checkIfTownBeforeBuildValue = "true" || checkIfTownBeforeBuildValue = "1")
-    shutdownValue := StrLower(IniRead(mapBuilderSettingsFile, "MapBuilder", "Shutdown", "false"))
-    shutdownEnabled := (shutdownValue = "true" || shutdownValue = "1")
+    errorMode := Trim(IniRead(mapBuilderSettingsFile, "MapBuilder", "ErrorMode", "Reload"))
+    if (errorMode != "Shutdown" && errorMode != "Recreate")
+        errorMode := "Reload"
+    directX := Trim(IniRead(mapBuilderSettingsFile, "MatchManagement", "DirectX", "DX9"))
+    if (directX != "DX11")
+        directX := "DX9"
+    steamPath := Trim(IniRead(mapBuilderSettingsFile, "MatchManagement", "SteamPath", ""))
+    if (steamPath = "")
+        steamPath := RegRead("HKCU\Software\Valve\Steam", "SteamPath", "C:\Program Files (x86)\Steam")
+    ; Alts to launch even when they are not running yet. Running ones are added automatically.
+    for box in StrSplit(IniRead(mapBuilderSettingsFile, "MatchManagement", "AltSandboxes", ""), ",", " `t")
+        RememberSandbox(box)
+    steamPath := RTrim(StrReplace(steamPath, "/", "\"), "\")
     steamInviteLink := Trim(IniRead(mapBuilderSettingsFile, "MatchManagement", "SteamInvitelink", ""))
     sandboxiePath := Trim(IniRead(mapBuilderSettingsFile, "MatchManagement", "SandboxiePath", ""))
     if (sandboxiePath = "")

@@ -1,5 +1,7 @@
 #Requires AutoHotkey v2.0
 
+#Include ..\src\mouse-control.ahk
+
 ; Signature: PlaceMultiEACOnCarnival(skipInitialSleep := false) -> void
 ; Parameters:
 ;   skipInitialSleep - true to skip the post-load wait (used for immediate replay retries)
@@ -204,4 +206,48 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
 
     mapBuilderRunning := false
     ResumeMapBuilderTimers()
+}
+
+CreateMapWildWestival() {
+    hwnd := mainDD2Window
+    if (!hwnd) {
+        mapBuilderRunning := false
+        ResumeMapBuilderTimers()
+        ShowTimedTooltip("Dungeon Defenders 2 window not found")
+        return
+    }
+
+    WinActivate "ahk_id " hwnd
+    
+    Sleep loadingMapWaitTimer
+    MoveCursorFromCenter(381, 1065)
+    Sleep loadingMapWaitTimer
+
+    ; Move hero to war table and activate it
+    Send "{z down}"
+    Sleep 2500
+    Send "{z up}"
+
+    Sleep timeBetweenKeys
+    ControlSend "{e}", , "ahk_id " mainDD2Window
+
+    MoveCursorFromCenter(1690, 1040)
+
+    MoveCursorFromCenter(630, 952)
+
+    MoveCursorFromCenter(2010, 726)
+
+    Sleep timeBetweenKeys
+    Loop 3 {
+        Sleep timeBetweenKeys
+        Click "Left"
+    }
+
+    MoveCursorFromCenter(2025, 780)
+
+    MoveCursorFromCenter(270, 1282)
+
+    MoveCursorFromCenter(1100, 1020)
+
+    Sleep loadingMapWaitTimer
 }

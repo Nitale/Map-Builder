@@ -20,9 +20,12 @@ lavamancersOnAlts := false
 loadingMapWaitTimer := 45000
 mapToBuild := "Wild Westival"
 checkIfTownBeforeBuild := false
-shutdownEnabled := false
+errorMode := "Reload"
 steamInviteLink := ""
 sandboxiePath := ""
+steamPath := ""
+directX := "DX9"
+knownSandboxes := []
 
 CoordMode "Pixel", "Screen"
 CoordMode "Mouse", "Screen"
@@ -30,6 +33,7 @@ CoordMode "Mouse", "Screen"
 #Include src\tooltip.ahk
 #Include src\settings.ahk
 #Include src\dd2-windows.ahk
+#Include src\mouse-control.ahk
 #Include Maps\wild-westival.ahk
 #Include Maps\unholy-catacomb.ahk
 #Include src\map-builder-control.ahk
@@ -57,6 +61,7 @@ F9:: {
     }
 }
 F10::ToggleMapBuilder(true)
+^F10::CreateSelectedMapLobby()
 F12::Reload()
 ^j::AltsJoinMainAccount()
 ^k:: {

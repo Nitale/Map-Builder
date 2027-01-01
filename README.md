@@ -45,9 +45,12 @@ Le fichier `map-builder.ini` contient les réglages principaux, ***modifie le po
 | `RespawnKey` | `l` | Touche de respawn pour les alts |
 | `LavamancersOnAlts` | `false` | Si tu joues lavamancer sur les alts, pour les enfouirs près des tours, voir [Alts Accounts](#alts-accounts) |
 | `CheckIfTownBeforeBuild` | `false` | Si `true`, vérifie que tu n'es pas en ville avant de build, voir [Détection du town](#détection-du-town) |
-| `Shutdown` | `false` | Si `true`, éteint le PC quand aucun build n'a été fait depuis 30 minutes ou quand la ville est détectée. Si `false`, recharge le script à la place. La raison et l'h est notée dans `Cache/event.log` |
+| `ErrorMode` | `Reload` | Que faire quand aucun build n'a été fait depuis 30 minutes ou quand la ville est détectée : `Reload` recharge le script, `Shutdown` éteint le PC, `Recreate` ferme et relance DD2 sur tous les comptes, recrée le lobby de la map choisie dans `MapToBuild`, fait venir les alts et relance le build. La raison et l'heure sont notées dans `Cache/event.log` |
 | `MapToBuild` | `Wild Westival` | Nom de la map à sélectionner. Il doit correspondre à une entrée de `mapBuilderFunctions` (début du fichier `src/map-builder-control.ahk`)  |
 | `SteamInvitelink` | vide | Lien Steam pour rejoindre le lobby du compte main, utilisé par `Ctrl + J`. Voir [Faire rejoindre ou inviter les alts](#faire-rejoindre-ou-inviter-les-alts) |
+| `DirectX` | `DX9` | Version de DirectX utilisée pour relancer DD2 : `DX9` ou `DX11` |
+| `SteamPath` | vide | Dossier de Steam. Si vide, le script le trouve tout seul |
+| `AltSandboxes` | vide | Noms des sandbox des alts à lancer, séparés par des virgules (ex : `Steam_1, Steam_2, Steam_3`). Si vide, seuls les alts déjà ouverts depuis le lancement du script sont relancés |
 | `SandboxiePath` | vide | Chemin vers le `Start.exe` de Sandboxie. Si vide, le script utilise `Sandboxie-Plus\Start.exe` dans `Program Files` |
 
 ## 2 - Héros à jouer et positions à mettre
@@ -117,6 +120,7 @@ Je joue des lavamancers avec ***100% tenacity (important)*** et les shards ***ra
 | `F8` | Teste la détection du bouton To Tavern et clique dessus |
 | `F9` | Active / désactive le mode Go Tavern : appuie sur `g` toutes les 5 secondes sur le compte main et clique sur le bouton To Tavern dès qu'il est détecté (vérifié toutes les 15 secondes) |
 | `F10` | Active / désactive le Map Builder : lance tout de suite le build de la map choisie dans `MapToBuild`, puis clique sur Replay et recommence à chaque fin de partie |
+| `Ctrl + F10` | Permer de tester le mode `ErrorMode` `Recreate`. Ferme et relance DD2 sur tous les comptes, crée le lobby de la map choisie dans `MapToBuild`, fait venir les alts et lance le Map Builder |
 | `F12` | Recharge le script, à faire après avoir modifié `map-builder.ini` ou ouvert / fermé une fenêtre DD2 |
 | `Ctrl + J` | Fait rejoindre le compte main aux alts avec le lien `SteamInvitelink` de `map-builder.ini` (alts lancés avec Sandboxie). Le compte main doit être En ligne sur Steam, sinon le script te prévient. Voir [Faire rejoindre ou inviter les alts](#faire-rejoindre-ou-inviter-les-alts) |
 | `Ctrl + K` | Invite tous les alts dans le groupe du compte main, puis accepte les invitations |
@@ -149,7 +153,7 @@ Le script ouvre le menu du jeu, invite les alts un par un, puis appuie sur `y` s
 
 ### Détection du town
 
-***Pour éviter que le script tente de build si tu es town***. Après un Replay, le script peut vérifier que tu n'es pas revenu en ville avant de lancer le build. Si la ville est détectée, il ne build pas : il éteint le PC ou recharge le script, selon le réglage `Shutdown`.
+***Pour éviter que le script tente de build si tu es town***. Après un Replay, le script peut vérifier que tu n'es pas revenu en ville avant de lancer le build. Si la ville est détectée, il ne build pas : il recharge le script, éteint le PC ou recrée le lobby, selon le réglage `ErrorMode`.
 
 Pour l'activer :
 
@@ -184,13 +188,15 @@ Votre inventaire va se remplir et bloquer les emplacements pour looter des motes
 1. Créer un fichier `.ahk` dans `Maps/`, en utilisant `Maps/wild-westival.ahk` comme exemple.
 2. Dans ce fichier, écrire une fonction contenant la séquence de construction de la nouvelle map.
 3. Importer le fichier dans `map-builder.ahk` avant `src/map-builder-control.ahk`.
-4. Ajouter son nom et sa fonction dans `mapBuilderFunctions`, dans `src/map-builder-control.ahk`. Par exemple :
+4. Ajouter son nom et ses fonctions dans `mapBuilderFunctions`, dans `src/map-builder-control.ahk`. Par exemple :
 
    ```ahk
    mapBuilderFunctions := Map(
-       "Wild Westival", PlaceMultiEACOnCarnival,
-       "Nom de la nouvelle map", NomDeLaNouvelleFonction
+       "Wild Westival", {Build: PlaceMultiEACOnCarnival, CreateLobby: CreateMapWildWestival},
+       "Nom de la nouvelle map", {Build: FonctionDeBuild, CreateLobby: FonctionDeCreationDuLobby}
    )
    ```
+
+   `Build` est la séquence de construction. `CreateLobby` est optionnel : c'est la fonction qui crée le lobby de la map.
 
 5. Mettre le nom de la map dans `MapToBuild` dans `map-builder.ini`. Ce nom doit correspondre exactement à une clé de `mapBuilderFunctions`. `RunMapBuilderAction` résout automatiquement la fonction enregistrée.
