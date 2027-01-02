@@ -1,5 +1,36 @@
 # Guide d'utilisation
 
+## Table des matières
+
+### Requis
+
+À suivre pour que le script fonctionne.
+
+- [Pré-requis](#1---pré-requis)
+  - [Bouton Replay](#bouton-replay)
+  - [Compte principal](#compte-principal)
+  - [Lancement du script](#lancement-du-script)
+  - [Réglages requis](#réglages-requis)
+- [Héros à jouer et positions à mettre](#2---héros-à-jouer-et-positions-à-mettre)
+  - [Séquence fixe](#séquence-fixe)
+  - [Compte Main](#compte-main)
+- [Touches requises](#touches-requises)
+
+### Optionnel
+
+À lire selon tes besoins.
+
+- [Réglages optionnels](#réglages-optionnels)
+- [Touches optionnelles](#touches-optionnelles)
+- [Alts Accounts](#alts-accounts) : jouer des lavamancers sur les alts
+- [Faire rejoindre ou inviter les alts](#faire-rejoindre-ou-inviter-les-alts)
+  - [Avec le lien Steam](#avec-le-lien-steam--ctrl--j)
+  - [Avec le menu du jeu](#avec-le-menu-du-jeu--ctrl--k)
+- [Détection du town](#détection-du-town) : éviter de build en ville
+- [Les clics tombent à côté des boutons](#les-clics-tombent-à-côté-des-boutons)
+- [Autres tips](#autres-tips)
+- [Ajouter une nouvelle map](#ajouter-une-nouvelle-map)
+
 ## 1 - Pré-requis
 
 - [Auto hot key V2](https://www.autohotkey.com/v2/)
@@ -36,18 +67,29 @@ Je propose dans la section suivante une séquence fixe pour Wild Westival en C9.
 
 Le fichier `map-builder.ini` contient les réglages principaux, ***modifie le pour tes paramètres*** :
 
-| Réglage | Défaut | Description
+#### Réglages requis
+
+À vérifier avant le premier lancement : les touches doivent correspondre à celles de ton jeu, et les temps d'attente à la vitesse de ton PC.
+
+| Réglage | Défaut | Description |
 | --- | --- | --- |
-| `TimeBetweenKeys` | `1000` ms | Temps d'attente entre les actions pour le build |
-| `LoadingMapWaitTimer` | `45000` ms | Temps d'attente avant de build après avoir appuyé sur replay |
+| `MapToBuild` | `Wild Westival` | Nom de la map à sélectionner. Il doit correspondre à une entrée de `mapBuilderFunctions` (début du fichier `src/map-builder-control.ahk`)  |
 | `UpgradeKey` | `t` | Touche d'upgrade pour le main |
 | `GiveManaKey` | `m` | Touche de don mana pour les alts |
 | `RespawnKey` | `l` | Touche de respawn pour les alts |
+| `TimeBetweenKeys` | `1000` ms | Temps d'attente entre les actions pour le build |
+| `LoadingMapWaitTimer` | `45000` ms | Temps d'attente avant de build après avoir appuyé sur replay |
+
+#### Réglages optionnels
+
+Le script fonctionne sans y toucher. À modifier seulement si tu utilises la fonction concernée.
+
+| Réglage | Défaut | Description |
+| --- | --- | --- |
 | `LavamancersOnAlts` | `false` | Si tu joues lavamancer sur les alts, pour les enfouirs près des tours, voir [Alts Accounts](#alts-accounts) |
 | `CheckIfTownBeforeBuild` | `false` | Si `true`, vérifie que tu n'es pas en ville avant de build, voir [Détection du town](#détection-du-town) |
 | `ErrorMode` | `Reload` | Que faire quand aucun build n'a été fait depuis 30 minutes ou quand la ville est détectée : `Reload` recharge le script, `Shutdown` éteint le PC, `Recreate` ferme et relance DD2 sur tous les comptes, recrée le lobby de la map choisie dans `MapToBuild`, fait venir les alts et relance le build. La raison et l'heure sont notées dans `Cache/event.log` |
-| `MapToBuild` | `Wild Westival` | Nom de la map à sélectionner. Il doit correspondre à une entrée de `mapBuilderFunctions` (début du fichier `src/map-builder-control.ahk`)  |
-| `SteamInvitelink` | vide | Lien Steam pour rejoindre le lobby du compte main, utilisé par `Ctrl + J`. Voir [Faire rejoindre ou inviter les alts](#faire-rejoindre-ou-inviter-les-alts) |
+| `SteamInvitelink` | <span style="color:red">à remplir</span> | Lien Steam pour rejoindre le lobby du compte main, utilisé par `Ctrl + J`. Voir [Faire rejoindre ou inviter les alts](#faire-rejoindre-ou-inviter-les-alts) |
 | `DirectX` | `DX9` | Version de DirectX utilisée pour relancer DD2 : `DX9` ou `DX11` |
 | `SteamPath` | vide | Dossier de Steam. Si vide, le script le trouve tout seul |
 | `AltSandboxes` | vide | Noms des sandbox des alts à lancer, séparés par des virgules (ex : `Steam_1, Steam_2, Steam_3`). Si vide, seuls les alts déjà ouverts depuis le lancement du script sont relancés |
@@ -113,18 +155,29 @@ Je joue des lavamancers avec ***100% tenacity (important)*** et les shards ***ra
 
 ### Touches du script
 
+#### Touches requises
+
+Pour vérifier que tout est bien détecté, puis lancer et recharger le script.
+
 | Touche | Action |
 | --- | --- |
+| `Numpad1` à `Numpad4` | Active la fenêtre DD2 correspondante (`Numpad1` = compte main) |
 | `F6` | Teste la détection du bouton Replay et clique dessus |
+| `F10` | Active / désactive le Map Builder : lance tout de suite le build de la map choisie dans `MapToBuild`, puis clique sur Replay et recommence à chaque fin de partie |
+| `F12` | Recharge le script, à faire après avoir modifié `map-builder.ini` ou ouvert / fermé une fenêtre DD2 |
+
+#### Touches optionnelles
+
+À utiliser selon tes besoins.
+
+| Touche | Action |
+| --- | --- |
 | `F7` | Teste la détection de la ville, sans cliquer. Voir [Détection du town](#détection-du-town) |
 | `F8` | Teste la détection du bouton To Tavern et clique dessus |
 | `F9` | Active / désactive le mode Go Tavern : appuie sur `g` toutes les 5 secondes sur le compte main et clique sur le bouton To Tavern dès qu'il est détecté (vérifié toutes les 15 secondes) |
-| `F10` | Active / désactive le Map Builder : lance tout de suite le build de la map choisie dans `MapToBuild`, puis clique sur Replay et recommence à chaque fin de partie |
 | `Ctrl + F10` | Permer de tester le mode `ErrorMode` `Recreate`. Ferme et relance DD2 sur tous les comptes, crée le lobby de la map choisie dans `MapToBuild`, fait venir les alts et lance le Map Builder |
-| `F12` | Recharge le script, à faire après avoir modifié `map-builder.ini` ou ouvert / fermé une fenêtre DD2 |
 | `Ctrl + J` | Fait rejoindre le compte main aux alts avec le lien `SteamInvitelink` de `map-builder.ini` (alts lancés avec Sandboxie). Le compte main doit être En ligne sur Steam, sinon le script te prévient. Voir [Faire rejoindre ou inviter les alts](#faire-rejoindre-ou-inviter-les-alts) |
 | `Ctrl + K` | Invite tous les alts dans le groupe du compte main, puis accepte les invitations |
-| `Numpad1` à `Numpad4` | Active la fenêtre DD2 correspondante (`Numpad1` = compte main) |
 
 `F8` et `F9` utilisent l'image `images/to_tavern.png` : comme pour le bouton Replay, remplace-la par une capture faite à ta résolution et supprime `Cache/To_Tavern.ini`.
 

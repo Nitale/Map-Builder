@@ -102,10 +102,25 @@ DetectUI(name, imagePath, shouldClick := false) {
         ShowTimedTooltip(name " detected at " foundX "," foundY "and registered")
 
     if (shouldClick) {
+        ClickWindow(mainDD2Window, centerX - clientX, centerY - clientY)
+        Sleep 1500
+        clickedElement := {Left: foundX - clientX, Top: foundY - clientY, Width: replayWidth, Height: replayHeight}
+        if (!SearchUIAtCache(clientX, clientY, imagePath, clickedElement)) {
+            ShowTimedTooltip(name " clicked in background!")
+            return true
+        }
+        ; Still displayed: the background click was ignored, so use the real mouse.
+        previousFocus := TakeFocus(mainDD2Window)
+        if (!previousFocus) {
+            ShowTimedTooltip("Could not activate Dungeon Defenders 2")
+            return false
+        }
         MouseMove centerX, centerY
         Sleep 50
         Click "Left"
-        ShowTimedTooltip(name " clicked!")
+        Sleep 100
+        GiveFocusBack(previousFocus)
+        ShowTimedTooltip(name " clicked with the real mouse!")
     }
     return true
 }
@@ -130,9 +145,14 @@ TavernInputTimer(*) {
 }
 
 ; Signature: SearchUIAtCache(clientX, clientY, imagePath, cached) -> Array|false
+; Looks in the DD2 window itself, so another window may cover it, then on the screen.
 SearchUIAtCache(clientX, clientY, imagePath, cached) {
+    global mainDD2Window
     replayWidth := cached.Width, replayHeight := cached.Height
     marginX := Max(12, replayWidth * 0.20), marginY := Max(8, replayHeight * 0.30)
+    found := SearchWindowImage(mainDD2Window, imagePath, cached, marginX, marginY)
+    if (found)
+        return [clientX + found[1], clientY + found[2]]
     if (ImageSearch(&foundX, &foundY
         , clientX + cached.Left - marginX, clientY + cached.Top - marginY
         , clientX + cached.Left + cached.Width + marginX

@@ -21,18 +21,10 @@ BuildUnholyCatacomb(skipInitialSleep := false) {
     }
 
     hwnd := mainDD2Window
-    if (!hwnd) {
+    if (!hwnd || !WinExist("ahk_id " hwnd)) {
         mapBuilderRunning := false
         ResumeMapBuilderTimers()
         ShowTimedTooltip("Dungeon Defenders 2 window not found")
-        return
-    }
-
-    WinActivate "ahk_id " hwnd
-    if (!WinWaitActive("ahk_id " hwnd, , 2)) {
-        mapBuilderRunning := false
-        ResumeMapBuilderTimers()
-        ShowTimedTooltip("Could not activate Dungeon Defenders 2")
         return
     }
 
@@ -52,40 +44,27 @@ BuildUnholyCatacomb(skipInitialSleep := false) {
         }
     }
 
-    WinActivate "ahk_id " mainDD2Window
     ; TODO: Implement the tower placement and upgrade sequence for Unholy Catacomb here.
 
     ; Move alt account lavamancers near to towers and use 4 to be safe and apply buff shards to towers
     ; if (lavamancersOnAlts && altsDD2Windows.Length) {
     ;     for hwnd in altsDD2Windows {
-    ;         WinActivate "ahk_id " hwnd
     ;         Sleep timeBetweenKeys
-    ;         Send "{s down}"
-    ;         Sleep 800
-    ;         Send "{s up}"
+    ;         HoldKey(hwnd, "s", 800)
 
     ;         Sleep timeBetweenKeys
-    ;         Send "{d down}"
-    ;         Sleep 1500
-    ;         Send "{d up}"
+    ;         HoldKey(hwnd, "d", 1500)
 
     ;         Sleep timeBetweenKeys
-    ;         Send "{z down}"
-    ;         Sleep 3000
-    ;         Send "{z up}"
+    ;         HoldKey(hwnd, "z", 3000)
 
     ;         Sleep timeBetweenKeys*2
     ;         ControlSend "{4}", , "ahk_id " hwnd
 
     ;         Sleep timeBetweenKeys
-    ;         Send "{z down}"
-    ;         Sleep 200
-    ;         Send "{z up}"
+    ;         HoldKey(hwnd, "z", 200)
     ;     }
     ; }
-    
-    Sleep timeBetweenKeys
-    WinActivate "ahk_id " mainDD2Window
 
     mapBuilderRunning := false
     ResumeMapBuilderTimers()

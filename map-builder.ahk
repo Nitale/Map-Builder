@@ -34,6 +34,8 @@ CoordMode "Mouse", "Screen"
 #Include src\settings.ahk
 #Include src\dd2-windows.ahk
 #Include src\mouse-control.ahk
+#Include src\window-input.ahk
+#Include src\window-capture.ahk
 #Include Maps\wild-westival.ahk
 #Include Maps\unholy-catacomb.ahk
 #Include src\map-builder-control.ahk
