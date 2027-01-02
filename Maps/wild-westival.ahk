@@ -14,6 +14,7 @@
 PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     global mapBuilderRunning, isActiveMapBuilder, mainDD2Window, altsDD2Windows
     global timeBetweenKeys, upgradeKey, giveManaKey, respawnKey, lavamancersOnAlts, loadingMapWaitTimer
+
     mapBuilderRunning := true
     if (isActiveMapBuilder) {
         SetUIDetectionTimer("Replay", A_ScriptDir "\images\replay_button.png", 0)
@@ -186,6 +187,8 @@ MoveAltLavamancers() {
 }
 
 CreateMapWildWestival() {
+    global mainDD2Window, mapBuilderRunning, timeBetweenKeys, loadingMapWaitTimer
+
     hwnd := mainDD2Window
     if (!hwnd) {
         mapBuilderRunning := false
@@ -194,9 +197,9 @@ CreateMapWildWestival() {
         return
     }
 
-    WinActivate "ahk_id " hwnd
-    
-    Sleep loadingMapWaitTimer
+    ActivateWindow(hwnd)
+
+    Sleep timeBetweenKeys*4
     MoveCursorFromCenter(381, 1065)
     Sleep loadingMapWaitTimer
 
@@ -206,10 +209,14 @@ CreateMapWildWestival() {
     Sleep timeBetweenKeys
     ControlSend "{e}", , "ahk_id " mainDD2Window
 
+
+    ; Select region Wild West
     MoveCursorFromCenter(1690, 1040)
 
+    ; Select Map Wild Westival
     MoveCursorFromCenter(630, 952)
 
+    ; Select C9
     MoveCursorFromCenter(2010, 726)
 
     Sleep timeBetweenKeys
@@ -218,11 +225,10 @@ CreateMapWildWestival() {
         Click "Left"
     }
 
+    ; Private lobby and validate
     MoveCursorFromCenter(2025, 780)
 
     MoveCursorFromCenter(270, 1282)
 
     MoveCursorFromCenter(1100, 1020)
-
-    Sleep loadingMapWaitTimer
 }

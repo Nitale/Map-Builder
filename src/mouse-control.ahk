@@ -141,11 +141,13 @@ CenterCursorOnScreen() {
 ; Signature: MoveCursorFromCenter(x, y, referenceWidth := 2560, referenceHeight := 1440) -> void
 ; Parameters:
 ;   x, y - Target screen position, measured at the reference resolution
-; Globals: timeBetweenKeys
-; Waits timeBetweenKeys, centers the cursor, then moves it to the target. Does not click.
+; Globals: timeBetweenKeys, mainDD2Window
+; Brings the main DD2 window to the front, centers the cursor, moves it to the target, then clicks.
+; The window is activated each time: an alt that finishes loading can take the front in between.
 MoveCursorFromCenter(x, y, referenceWidth := 2560, referenceHeight := 1440) {
-    global timeBetweenKeys
+    global timeBetweenKeys, mainDD2Window
     Sleep timeBetweenKeys*3
+    ActivateWindow(mainDD2Window)
     CenterCursorOnScreen()
     Sleep timeBetweenKeys
     MooveCursorActiveWindow(x - referenceWidth // 2, referenceHeight // 2 - y, 0, referenceWidth, referenceHeight, true)

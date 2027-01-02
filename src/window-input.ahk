@@ -53,6 +53,18 @@ ClickWindow(hwnd, x := 0, y := 0) {
     ControlClick "x" x " y" y, "ahk_id " hwnd, , "Left", 1, "Pos NA"
 }
 
+; Signature: ActivateWindow(hwnd, attempts := 5) -> void
+; Brings a window to the front and checks that it worked, because Windows can refuse or another
+; window can take the focus back. Throws when it still is not in front after every attempt.
+ActivateWindow(hwnd, attempts := 5) {
+    Loop attempts {
+        WinActivate "ahk_id " hwnd
+        if (WinWaitActive("ahk_id " hwnd, , 1))
+            return
+    }
+    throw Error("could not bring the DD2 window to the front")
+}
+
 ; Signature: TakeFocus(hwnd, keepPreviousOnTop := false) -> Object|false
 ; Parameters:
 ;   keepPreviousOnTop - true to keep displaying the window in use above the activated one
