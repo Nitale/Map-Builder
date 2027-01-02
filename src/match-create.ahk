@@ -122,13 +122,13 @@ GetMainSteamProblem() {
 ; Signature: CreateSelectedMapLobby() -> Boolean
 ; Parameters: none
 ; Globals: mapBuilderFunctions, mapToBuild, mapBuilderRunning, altsDD2Windows,
-;          isActiveMapBuilder, activeMapBuilderAction, loadingMapWaitTimer
+;          isActiveMapBuilder, activeMapBuilderAction, loadingMapWaitTimer, allDD2Windows, timeBetweenKeys
 ; Returns: true when the lobby function ran; false otherwise
 ; Restarts DD2 on every account, runs the CreateLobby function registered for the map selected
 ; in mapToBuild, brings the alts in, then starts the map builder.
 CreateSelectedMapLobby() {
     global mapBuilderFunctions, mapToBuild, mapBuilderRunning, altsDD2Windows
-    global isActiveMapBuilder, activeMapBuilderAction, loadingMapWaitTimer
+    global isActiveMapBuilder, activeMapBuilderAction, loadingMapWaitTimer, allDD2Windows, timeBetweenKeys
     if (mapBuilderRunning) {
         ShowTimedTooltip("A build is running, lobby not created")
         return false
@@ -151,12 +151,18 @@ CreateSelectedMapLobby() {
     try {
         RestartAllDD2()
         ShowTimedTooltip("DD2 restarted, waiting for the menu")
-        Sleep loadingMapWaitTimer*3
-        createLobby()
-        AltsJoinMainAccount()
-        Sleep loadingMapWaitTimer
-        InviteAlts(altsDD2Windows)
         Sleep 5000
+        for hwnd in allDD2Windows {
+            try ControlSend "{Escape}", , "ahk_id " hwnd
+            Sleep timeBetweenKeys*2
+        }
+        Sleep Round(loadingMapWaitTimer * 2 / 3)
+        createLobby()
+        Sleep loadingMapWaitTimer
+        AltsJoinMainAccount()
+        Sleep Round(loadingMapWaitTimer * 2 / 3)
+        InviteAlts(altsDD2Windows)
+        Sleep 2000
     } catch as err {
         mapBuilderRunning := false
         LogEvent("Lobby not created: " err.Message)

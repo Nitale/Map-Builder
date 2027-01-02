@@ -6,7 +6,7 @@ mapBuilderFunctions := Map(
     "Unholy Catacomb", {Build: BuildUnholyCatacomb}
 )
 
-replayInactivityTimeoutMs := 30 * 60 * 1000
+replayInactivityTimeoutMs := 15 * 60 * 1000
 
 ; Signature: ResumeMapBuilderTimers() -> void
 ; Parameters: none
@@ -57,7 +57,7 @@ LogEvent(message) {
     cacheDir := A_ScriptDir "\Cache"
     if (!DirExist(cacheDir))
         DirCreate(cacheDir)
-    timestamp := FormatTime(A_Now, "yyyy/MM/dd HH")
+    timestamp := FormatTime(A_Now, "yyyy/MM/dd HH:mm")
     FileAppend(timestamp " | " message Chr(10), cacheDir "\event.log")
 }
 
