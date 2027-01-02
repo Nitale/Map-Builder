@@ -1,5 +1,7 @@
 #Requires AutoHotkey v2.0
 
+#Include ..\src\mouse-control.ahk
+
 ; Signature: PlaceMultiEACOnCarnival(skipInitialSleep := false) -> void
 ; Parameters:
 ;   skipInitialSleep - true to skip the post-load wait (used for immediate replay retries)
@@ -7,7 +9,7 @@
 ;          timeBetweenKeys, upgradeKey, giveManaKey, respawnKey,
 ;          lavamancersOnAlts, loadingMapWaitTimer
 ; Returns: nothing
-; Builds the configured Carnival defense layout on the active main window and optional alt lavamancers mooving next to towers.
+; Builds the configured Carnival defense layout on the main window, in the background, and optional alt lavamancers mooving next to towers.
 ; The sequence includes map loading, account setup, tower placement/upgrades
 PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     global mapBuilderRunning, isActiveMapBuilder, mainDD2Window, altsDD2Windows
@@ -19,18 +21,10 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
     }
 
     hwnd := mainDD2Window
-    if (!hwnd) {
+    if (!hwnd || !WinExist("ahk_id " hwnd)) {
         mapBuilderRunning := false
         ResumeMapBuilderTimers()
         ShowTimedTooltip("Dungeon Defenders 2 window not found")
-        return
-    }
-
-    WinActivate "ahk_id " hwnd
-    if (!WinWaitActive("ahk_id " hwnd, , 2)) {
-        mapBuilderRunning := false
-        ResumeMapBuilderTimers()
-        ShowTimedTooltip("Could not activate Dungeon Defenders 2")
         return
     }
 
@@ -56,152 +50,179 @@ PlaceMultiEACOnCarnival(skipInitialSleep := false) {
         }
     }
 
-    WinActivate "ahk_id " mainDD2Window
     Sleep timeBetweenKeys*3
     ; Move main account merc to build towers
-    Send "{s down}"
-    Sleep 800
-    Send "{s up}"
+    HoldKey(mainDD2Window, "s", 500)
 
     Sleep timeBetweenKeys
-    Send "{d down}"
-    Sleep 1500
-    Send "{d up}"
+    HoldKey(mainDD2Window, "d", 1200)
 
     Sleep timeBetweenKeys
-    Send "{z down}"
-    Sleep 3000
-    Send "{z up}"
+    HoldKey(mainDD2Window, "z", 2700)
 
     Sleep timeBetweenKeys
-    Send "{q down}"
-    Sleep 1250
-    Send "{q up}"
+    HoldKey(mainDD2Window, "q", 1250)
 
     ; Place 1 nether anti roller and 4 EACS in a row
     Sleep timeBetweenKeys
     ControlSend "{7}", , "ahk_id " mainDD2Window
     Sleep timeBetweenKeys
+    ; Aiming and rotating need the real mouse, so DD2 takes the focus here only (about 5 seconds).
+    ; The window in use stays displayed on top.
+    previousFocus := TakeFocus(mainDD2Window, true)
+    if (!previousFocus) {
+        mapBuilderRunning := false
+        ResumeMapBuilderTimers()
+        ShowTimedTooltip("Could not activate Dungeon Defenders 2")
+        return
+    }
+    Sleep 200
     MooveCursorActiveWindow(-30, 0)
     Sleep timeBetweenKeys
-    Click "Left"
+    ClickWindow(mainDD2Window)
     Sleep timeBetweenKeys
-    MooveCursorActiveWindow(60, 45, 2000)
+    MooveCursorActiveWindow(60, 45, timeBetweenKeys)
     Sleep timeBetweenKeys
-    Click "Left"
+    ClickWindow(mainDD2Window)
     Sleep timeBetweenKeys
     MooveCursorActiveWindow(-60, -45)
+    Sleep 100
+    GiveFocusBack(previousFocus)
     Loop 4 {
         Sleep timeBetweenKeys
         ControlSend "{8}", , "ahk_id " mainDD2Window
         Sleep timeBetweenKeys
-        Send "{d down}"
-        Sleep 200
-        Send "{d up}"
+        HoldKey(mainDD2Window, "d", 200)
 
         Sleep timeBetweenKeys
-        Click "Left"
+        ClickWindow(mainDD2Window)
         Sleep timeBetweenKeys
         ControlSend "{" upgradeKey "}", , "ahk_id " mainDD2Window
         loop 2 {
             Sleep 400
-            Click "Left"
+            ClickWindow(mainDD2Window)
         }
     }
 
     ; Hunter Wolf Pylon
     Sleep timeBetweenKeys
-    Send "{s down}"
-    Sleep 350
-    Send "{s up}"
+    HoldKey(mainDD2Window, "s", 350)
 
     Sleep timeBetweenKeys
-    Send "{d down}"
-    Sleep 125
-    Send "{d up}"
+    HoldKey(mainDD2Window, "d", 125)
 
     Sleep timeBetweenKeys
-    Send "{q down}"
-    Sleep 325
-    Send "{q up}"
+    HoldKey(mainDD2Window, "q", 325)
 
     Sleep timeBetweenKeys
     ControlSend "{F3}", , "ahk_id " mainDD2Window
 
-    Send "{q down}"
-    Sleep 300
-    Send "{q up}"
+    HoldKey(mainDD2Window, "q", 300)
 
     Sleep timeBetweenKeys
     ControlSend "{8}", , "ahk_id " mainDD2Window
 
     Sleep timeBetweenKeys
-    Click "Left"
+    ClickWindow(mainDD2Window)
     Sleep 500
-    Click "Left"
+    ClickWindow(mainDD2Window)
 
     ; Monk Boost Aura
     Sleep timeBetweenKeys
     ControlSend "{F2}", , "ahk_id " mainDD2Window
 
-    Send "{s down}"
-    Sleep 200
-    Send "{s up}"
+    HoldKey(mainDD2Window, "s", 200)
 
     Sleep timeBetweenKeys
     ControlSend "{6}", , "ahk_id " mainDD2Window
     Sleep timeBetweenKeys
-    Click "Left"
+    ClickWindow(mainDD2Window)
 
     ; Move main account lavamancer near to towers and use 4 to be safe and apply buff shards to towers
     Sleep timeBetweenKeys
     ControlSend "{F1}", , "ahk_id " mainDD2Window
 
     Sleep timeBetweenKeys
-    Send "{z down}"
-    Sleep 300
-    Send "{z up}"
+    HoldKey(mainDD2Window, "z", 300)
 
     Sleep 300
     ControlSend "{4}", , "ahk_id " mainDD2Window
 
     Sleep timeBetweenKeys*2
-    Send "{q down}"
-    Sleep 100
-    Send "{q up}"
+    HoldKey(mainDD2Window, "q", 100)
 
     ; Move alt account lavamancers near to towers and use 4 to be safe and apply buff shards to towers
     if (lavamancersOnAlts && altsDD2Windows.Length) {
-        for hwnd in altsDD2Windows {
-            WinActivate "ahk_id " hwnd
-            Sleep timeBetweenKeys
-            Send "{s down}"
-            Sleep 800
-            Send "{s up}"
-
-            Sleep timeBetweenKeys
-            Send "{d down}"
-            Sleep 1500
-            Send "{d up}"
-
-            Sleep timeBetweenKeys
-            Send "{z down}"
-            Sleep 3000
-            Send "{z up}"
-
-            Sleep timeBetweenKeys*2
-            ControlSend "{4}", , "ahk_id " hwnd
-
-            Sleep timeBetweenKeys
-            Send "{z down}"
-            Sleep 200
-            Send "{z up}"
-        }
+        MoveAltLavamancers()
     }
-    
-    Sleep timeBetweenKeys
-    WinActivate "ahk_id " mainDD2Window
 
     mapBuilderRunning := false
     ResumeMapBuilderTimers()
+}
+
+; Signature: MoveAltLavamancers() -> void
+; Globals: altsDD2Windows, timeBetweenKeys
+; Moves the alts one after the other. Sandboxie alts ignore held keys in the background, so each one
+; takes the focus while it moves. The window in use stays displayed on top.
+MoveAltLavamancers() {
+    global altsDD2Windows, timeBetweenKeys
+    for hwnd in altsDD2Windows {
+        previousFocus := TakeFocus(hwnd, true)
+        if (!previousFocus)
+            continue
+        Sleep 200
+        HoldKey(hwnd, "s", 500)
+        Sleep 150
+        HoldKey(hwnd, "d", 1300)
+        Sleep 150
+        HoldKey(hwnd, "z", 2700)
+
+        Sleep timeBetweenKeys
+        ControlSend "{4}", , "ahk_id " hwnd
+        Sleep timeBetweenKeys
+        HoldKey(hwnd, "z", 200)
+        GiveFocusBack(previousFocus)
+    }
+}
+
+CreateMapWildWestival() {
+    hwnd := mainDD2Window
+    if (!hwnd) {
+        mapBuilderRunning := false
+        ResumeMapBuilderTimers()
+        ShowTimedTooltip("Dungeon Defenders 2 window not found")
+        return
+    }
+
+    WinActivate "ahk_id " hwnd
+    
+    Sleep loadingMapWaitTimer
+    MoveCursorFromCenter(381, 1065)
+    Sleep loadingMapWaitTimer
+
+    ; Move hero to war table and activate it
+    HoldKey(mainDD2Window, "z", 2500)
+
+    Sleep timeBetweenKeys
+    ControlSend "{e}", , "ahk_id " mainDD2Window
+
+    MoveCursorFromCenter(1690, 1040)
+
+    MoveCursorFromCenter(630, 952)
+
+    MoveCursorFromCenter(2010, 726)
+
+    Sleep timeBetweenKeys
+    Loop 3 {
+        Sleep timeBetweenKeys
+        Click "Left"
+    }
+
+    MoveCursorFromCenter(2025, 780)
+
+    MoveCursorFromCenter(270, 1282)
+
+    MoveCursorFromCenter(1100, 1020)
+
+    Sleep loadingMapWaitTimer
 }

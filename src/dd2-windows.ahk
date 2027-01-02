@@ -50,11 +50,37 @@ InitializeDD2Windows() {
     if (HasSteamWindow(windows, mainDD2Window))
         SortAltWindows(windows, altsDD2Windows)
 
+    for window in windows
+        RememberSandbox(GetSandboxName(window.Hwnd))
+
     if (mainDD2Window)
         allDD2Windows.Push(mainDD2Window)
     for hwnd in altsDD2Windows
         if (hwnd != mainDD2Window)
             allDD2Windows.Push(hwnd)
+}
+
+; Signature: GetSandboxName(hwnd) -> String
+; Returns the Sandboxie box of a window, or "" when it is not sandboxed.
+; Sandboxed windows have a class such as Sandbox:Steam_1:LaunchUnrealUWindowsClient.
+GetSandboxName(hwnd) {
+    try
+        if (RegExMatch(WinGetClass("ahk_id " hwnd), "^Sandbox:([^:]+):", &box))
+            return box[1]
+    return ""
+}
+
+; Signature: RememberSandbox(box) -> void
+; Keeps the boxes from the AltSandboxes setting and every box seen since startup, so an alt
+; can be launched even when it is closed or has crashed.
+RememberSandbox(box) {
+    global knownSandboxes
+    if (box = "")
+        return
+    for knownBox in knownSandboxes
+        if (knownBox = box)
+            return
+    knownSandboxes.Push(box)
 }
 
 ; Signature: SortWindowRecords(windows) -> void

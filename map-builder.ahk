@@ -20,7 +20,12 @@ lavamancersOnAlts := false
 loadingMapWaitTimer := 45000
 mapToBuild := "Wild Westival"
 checkIfTownBeforeBuild := false
-shutdownEnabled := false
+errorMode := "Reload"
+steamInviteLink := ""
+sandboxiePath := ""
+steamPath := ""
+directX := "DX9"
+knownSandboxes := []
 
 CoordMode "Pixel", "Screen"
 CoordMode "Mouse", "Screen"
@@ -28,10 +33,14 @@ CoordMode "Mouse", "Screen"
 #Include src\tooltip.ahk
 #Include src\settings.ahk
 #Include src\dd2-windows.ahk
+#Include src\mouse-control.ahk
+#Include src\window-input.ahk
+#Include src\window-capture.ahk
 #Include Maps\wild-westival.ahk
 #Include Maps\unholy-catacomb.ahk
 #Include src\map-builder-control.ahk
 #Include src\ui-detection.ahk
+#Include src\match-create.ahk
 
 
 F6::DetectUI("Replay", A_ScriptDir "\images\replay_button.png", true)
@@ -54,7 +63,13 @@ F9:: {
     }
 }
 F10::ToggleMapBuilder(true)
+^F10::CreateSelectedMapLobby()
 F12::Reload()
+^j::AltsJoinMainAccount()
+^k:: {
+    InitializeDD2Windows()
+    InviteAlts(altsDD2Windows)
+}
 Numpad1::ActivateDD2WindowByIndex(1)
 Numpad2::ActivateDD2WindowByIndex(2)
 Numpad3::ActivateDD2WindowByIndex(3)
